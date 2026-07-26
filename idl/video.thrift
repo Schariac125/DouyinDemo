@@ -13,6 +13,8 @@ struct VideoFeedResponse{
 //视频投稿
 struct VideoPublishRequest{
     // 1: optional file data(api.form="data")
+    2: string title(api.form="title")
+    3: string description(api.form="description")
 }
 
 struct VideoPublishResponse{

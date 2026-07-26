@@ -3,7 +3,9 @@ package videoservice
 import (
 	"context"
 	"douyin_demo/biz/dal/db"
+	"mime/multipart"
 	"time"
+	"douyin_demo/biz/model/video"
 	"github.com/google/uuid"
 )
 
@@ -34,12 +36,48 @@ func (s *VideoService) GetVideoFeed(latest_time string) ([]*db.Video, string, er
 }
 
 //投稿业务逻辑
-func (s *VideoService) PublishVideo(userID string, videoUrl string, coverUrl string, title string, description string) error {
+func (s *VideoService) PublishVideo(userID string, VideoFile *multipart.FileHeader,coverFilename string, coverSavePath string, coverSize int64, req *video.VideoPublishRequest) error {
+	user,err:=db.QuertUserByUserId(userID)
+	if err != nil {
+		return err
+	}
+	if user == nil {
+		return nil
+	}
+	
+	VideoID := uuid.NewString()
+	CoverID := uuid.NewString()
+	//保存封面图片信息到数据库
+	VideoURL := "/data/videos/" + user.Username + "_" + VideoID
+	CoverURL := "/data/covers/" + user.Username + "_" + CoverID
+
+	newCover := &db.Image{
+		ID:               CoverID,
+		UserID:           userID,
+		URL:              CoverURL,
+		OriginalFilename: coverFilename,
+		Filepath:         coverSavePath,
+		Filesize:         coverSize,
+		MimeType:         "jpg",
+	}
+
+	if err = db.CreateImage(newCover); err != nil {
+		return err
+	}
+
+	title := req.Title
+	description := req.Description
+	if title == "" {
+		title = "Untitled"
+	}
+	if description == "" {
+		description = "No description"
+	}
 	newVideo := &db.Video{
-		ID:          uuid.NewString(),
+		ID:          VideoID,
 		UserID:      userID,
-		VideoUrl:    videoUrl,
-		CoverUrl:    coverUrl,
+		VideoUrl:    VideoURL,
+		CoverUrl:    CoverURL,
 		Title:       title,
 		Description: description,
 	}
