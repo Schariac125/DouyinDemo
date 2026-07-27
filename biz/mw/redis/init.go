@@ -7,6 +7,7 @@ import (
 
 var (
 	videoRedisClient *redis.Client
+	likeRedisClient  *redis.Client
 )
 
 func Init() {
@@ -14,6 +15,11 @@ func Init() {
 		Addr:     constants.GetRedisAddr(),
 		Password: "", // no password set
 		DB:       0,  // use default DB
+	})
+	likeRedisClient = redis.NewClient(&redis.Options{
+		Addr:     constants.GetRedisAddr(),
+		Password: "", // no password set
+		DB:       1,  // use default DB
 	})
 }
 

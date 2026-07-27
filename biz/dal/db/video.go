@@ -129,3 +129,12 @@ func QueryVideosByTime(lastTime time.Time) ([]*Video, error) {
 func UpdateVideoCover(videoID string, coverUrl string) error {
 	return DB.Model(&Video{}).Where("id = ?", videoID).Update("cover_url", coverUrl).Error
 }
+
+// 根据视频ID查询所属用户ID
+func QueryUserIDByVideoID(videoID string) (string, error) {
+	var video Video
+	if err := DB.Select("user_id").Where("id = ?", videoID).First(&video).Error; err != nil {
+		return "", err
+	}
+	return video.UserID, nil
+}

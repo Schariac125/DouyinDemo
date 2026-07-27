@@ -24,13 +24,15 @@ func _mfaMw() []app.HandlerFunc {
 }
 
 func _bindmfaMw() []app.HandlerFunc {
-	// your code...
-	return nil
+	return []app.HandlerFunc{
+		jwt.AuthMiddleware.MiddlewareFunc(),
+	}
 }
 
 func _qrcodemfaauthMw() []app.HandlerFunc {
-	// your code...
-	return nil
+	return []app.HandlerFunc{
+		jwt.AuthMiddleware.MiddlewareFunc(),
+	}
 }
 
 func _userMw() []app.HandlerFunc {
@@ -65,8 +67,9 @@ func _putavatarMw() []app.HandlerFunc {
 }
 
 func _imageMw() []app.HandlerFunc {
-	// your code...
-	return nil
+	return []app.HandlerFunc{
+		jwt.AuthMiddleware.MiddlewareFunc(),
+	}
 }
 
 func _searchimageMw() []app.HandlerFunc {

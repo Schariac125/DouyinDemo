@@ -36,6 +36,8 @@ func GetMFASecretKey() []byte {
 const (
 	UserTableName  = "users"
 	VideoTableName = "videos"
+	LikeTableName  = "likes"
+	CommentTableName = "comments"
 )
 
 const (

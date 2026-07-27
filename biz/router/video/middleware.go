@@ -3,6 +3,7 @@
 package video
 
 import (
+	"douyin_demo/biz/mw/jwt"
 	"github.com/cloudwego/hertz/pkg/app"
 )
 
@@ -32,8 +33,9 @@ func _videopopularMw() []app.HandlerFunc {
 }
 
 func _videopublishMw() []app.HandlerFunc {
-	// your code...
-	return nil
+	return []app.HandlerFunc{
+		jwt.AuthMiddleware.MiddlewareFunc(),
+	}
 }
 
 func _videosearchMw() []app.HandlerFunc {

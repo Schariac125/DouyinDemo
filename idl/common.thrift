@@ -119,9 +119,6 @@ struct LikeVideoDTO {
 	12: string DeletedAt   
 }
 
-struct LikeListResponse{
-    1: list<LikeVideoDTO> items
-}
 
 struct SocialItems{
     1: string id // 这里指的是关注关系id
