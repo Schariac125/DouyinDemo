@@ -53,43 +53,44 @@ func (s *UserService) RegisterUser(req *user.RegisterRequest) error {
 	return nil
 }
 
-func (s *UserService) LoginUser(req *user.LoginRequest) (*db.User, string, error) {
+func (s *UserService) LoginUser(req *user.LoginRequest) (*db.User, string, string, error) {
 	username := req.Username
 	foundUser, err := db.QuertUserByUsername(username)
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 	if foundUser == nil {
-		return nil, "", errno.UserNotExistErr
+		return nil, "", "", errno.UserNotExistErr
 	}
 
 	if !util.CheckPasswordHash(req.Password, foundUser.Password) {
-		return nil, "", errno.PasswordIsNotVerified
+		return nil, "", "", errno.PasswordIsNotVerified
 	}
 
 	mfasecret, err := db.GetMFASecret(foundUser.ID)
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 	if mfasecret != "" {
 		masterKey := []byte(constants.GetMFASecretKey())
 		mfasecret, err = util.AESDecrypt(mfasecret, masterKey)
 		if err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
 		if req.Code == nil {
-			return nil, "", errno.MFACodeEmptyErr
+			return nil, "", "", errno.MFACodeEmptyErr
 		}
 		isValid := totp.Validate(*req.Code, mfasecret)
 		if !isValid {
-			return nil, "", errno.MFAInvalidCodeErr
+			return nil, "", "", errno.MFAInvalidCodeErr
 		}
 	}
 	accessToken, _, err := jwt.AuthMiddleware.TokenGenerator(foundUser)
+	refreshToken, _, err := jwt.RefreshMiddleware.TokenGenerator(foundUser)
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
-	return foundUser, accessToken, nil
+	return foundUser, accessToken, refreshToken, nil
 }
 
 func (s *UserService) GetInfo(userId string, req *user.GetInfoRequest) (*db.User, error) {

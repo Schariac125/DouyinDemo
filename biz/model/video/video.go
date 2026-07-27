@@ -694,38 +694,38 @@ func (p *VideoPublishResponse) String() string {
 }
 
 // 发布列表
-type VideoListResquest struct {
+type VideoListRequest struct {
 	UserID   string `thrift:"user_id,1" form:"user_id" json:"user_id"`
 	PageNum  int64  `thrift:"page_num,2" form:"page_num" json:"page_num"`
 	PageSize int64  `thrift:"page_size,3" form:"page_size" json:"page_size"`
 }
 
-func NewVideoListResquest() *VideoListResquest {
-	return &VideoListResquest{}
+func NewVideoListRequest() *VideoListRequest {
+	return &VideoListRequest{}
 }
 
-func (p *VideoListResquest) InitDefault() {
+func (p *VideoListRequest) InitDefault() {
 }
 
-func (p *VideoListResquest) GetUserID() (v string) {
+func (p *VideoListRequest) GetUserID() (v string) {
 	return p.UserID
 }
 
-func (p *VideoListResquest) GetPageNum() (v int64) {
+func (p *VideoListRequest) GetPageNum() (v int64) {
 	return p.PageNum
 }
 
-func (p *VideoListResquest) GetPageSize() (v int64) {
+func (p *VideoListRequest) GetPageSize() (v int64) {
 	return p.PageSize
 }
 
-var fieldIDToName_VideoListResquest = map[int16]string{
+var fieldIDToName_VideoListRequest = map[int16]string{
 	1: "user_id",
 	2: "page_num",
 	3: "page_size",
 }
 
-func (p *VideoListResquest) Read(iprot thrift.TProtocol) (err error) {
+func (p *VideoListRequest) Read(iprot thrift.TProtocol) (err error) {
 
 	var fieldTypeId thrift.TType
 	var fieldId int16
@@ -787,7 +787,7 @@ ReadStructBeginError:
 ReadFieldBeginError:
 	return thrift.PrependError(fmt.Sprintf("%T read field %d begin error: ", p, fieldId), err)
 ReadFieldError:
-	return thrift.PrependError(fmt.Sprintf("%T read field %d '%s' error: ", p, fieldId, fieldIDToName_VideoListResquest[fieldId]), err)
+	return thrift.PrependError(fmt.Sprintf("%T read field %d '%s' error: ", p, fieldId, fieldIDToName_VideoListRequest[fieldId]), err)
 SkipFieldError:
 	return thrift.PrependError(fmt.Sprintf("%T field %d skip type %d error: ", p, fieldId, fieldTypeId), err)
 
@@ -797,7 +797,7 @@ ReadStructEndError:
 	return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
 }
 
-func (p *VideoListResquest) ReadField1(iprot thrift.TProtocol) error {
+func (p *VideoListRequest) ReadField1(iprot thrift.TProtocol) error {
 
 	var _field string
 	if v, err := iprot.ReadString(); err != nil {
@@ -808,7 +808,7 @@ func (p *VideoListResquest) ReadField1(iprot thrift.TProtocol) error {
 	p.UserID = _field
 	return nil
 }
-func (p *VideoListResquest) ReadField2(iprot thrift.TProtocol) error {
+func (p *VideoListRequest) ReadField2(iprot thrift.TProtocol) error {
 
 	var _field int64
 	if v, err := iprot.ReadI64(); err != nil {
@@ -819,7 +819,7 @@ func (p *VideoListResquest) ReadField2(iprot thrift.TProtocol) error {
 	p.PageNum = _field
 	return nil
 }
-func (p *VideoListResquest) ReadField3(iprot thrift.TProtocol) error {
+func (p *VideoListRequest) ReadField3(iprot thrift.TProtocol) error {
 
 	var _field int64
 	if v, err := iprot.ReadI64(); err != nil {
@@ -831,9 +831,9 @@ func (p *VideoListResquest) ReadField3(iprot thrift.TProtocol) error {
 	return nil
 }
 
-func (p *VideoListResquest) Write(oprot thrift.TProtocol) (err error) {
+func (p *VideoListRequest) Write(oprot thrift.TProtocol) (err error) {
 	var fieldId int16
-	if err = oprot.WriteStructBegin("VideoListResquest"); err != nil {
+	if err = oprot.WriteStructBegin("VideoListRequest"); err != nil {
 		goto WriteStructBeginError
 	}
 	if p != nil {
@@ -867,7 +867,7 @@ WriteStructEndError:
 	return thrift.PrependError(fmt.Sprintf("%T write struct end error: ", p), err)
 }
 
-func (p *VideoListResquest) writeField1(oprot thrift.TProtocol) (err error) {
+func (p *VideoListRequest) writeField1(oprot thrift.TProtocol) (err error) {
 	if err = oprot.WriteFieldBegin("user_id", thrift.STRING, 1); err != nil {
 		goto WriteFieldBeginError
 	}
@@ -884,7 +884,7 @@ WriteFieldEndError:
 	return thrift.PrependError(fmt.Sprintf("%T write field 1 end error: ", p), err)
 }
 
-func (p *VideoListResquest) writeField2(oprot thrift.TProtocol) (err error) {
+func (p *VideoListRequest) writeField2(oprot thrift.TProtocol) (err error) {
 	if err = oprot.WriteFieldBegin("page_num", thrift.I64, 2); err != nil {
 		goto WriteFieldBeginError
 	}
@@ -901,7 +901,7 @@ WriteFieldEndError:
 	return thrift.PrependError(fmt.Sprintf("%T write field 2 end error: ", p), err)
 }
 
-func (p *VideoListResquest) writeField3(oprot thrift.TProtocol) (err error) {
+func (p *VideoListRequest) writeField3(oprot thrift.TProtocol) (err error) {
 	if err = oprot.WriteFieldBegin("page_size", thrift.I64, 3); err != nil {
 		goto WriteFieldBeginError
 	}
@@ -918,11 +918,11 @@ WriteFieldEndError:
 	return thrift.PrependError(fmt.Sprintf("%T write field 3 end error: ", p), err)
 }
 
-func (p *VideoListResquest) String() string {
+func (p *VideoListRequest) String() string {
 	if p == nil {
 		return "<nil>"
 	}
-	return fmt.Sprintf("VideoListResquest(%+v)", *p)
+	return fmt.Sprintf("VideoListRequest(%+v)", *p)
 
 }
 
@@ -2137,9 +2137,9 @@ func (p *VideoSearchResponse) String() string {
 type VideoSer interface {
 	VideoFeed(ctx context.Context, req *VideoFeedRequest) (r *VideoFeedResponse, err error)
 
-	VideoPublish(ctx context.Context, req *VideoFeedRequest) (r *VideoFeedResponse, err error)
+	VideoPublish(ctx context.Context, req *VideoPublishRequest) (r *VideoPublishResponse, err error)
 
-	VideoList(ctx context.Context, req *VideoListResquest) (r *VideoListResponse, err error)
+	VideoList(ctx context.Context, req *VideoListRequest) (r *VideoListResponse, err error)
 
 	VideoPopular(ctx context.Context, req *VideoPopularRequest) (r *VideoPopularResponse, err error)
 
@@ -2181,7 +2181,7 @@ func (p *VideoSerClient) VideoFeed(ctx context.Context, req *VideoFeedRequest) (
 	}
 	return _result.GetSuccess(), nil
 }
-func (p *VideoSerClient) VideoPublish(ctx context.Context, req *VideoFeedRequest) (r *VideoFeedResponse, err error) {
+func (p *VideoSerClient) VideoPublish(ctx context.Context, req *VideoPublishRequest) (r *VideoPublishResponse, err error) {
 	var _args VideoSerVideoPublishArgs
 	_args.Req = req
 	var _result VideoSerVideoPublishResult
@@ -2190,7 +2190,7 @@ func (p *VideoSerClient) VideoPublish(ctx context.Context, req *VideoFeedRequest
 	}
 	return _result.GetSuccess(), nil
 }
-func (p *VideoSerClient) VideoList(ctx context.Context, req *VideoListResquest) (r *VideoListResponse, err error) {
+func (p *VideoSerClient) VideoList(ctx context.Context, req *VideoListRequest) (r *VideoListResponse, err error) {
 	var _args VideoSerVideoListArgs
 	_args.Req = req
 	var _result VideoSerVideoListResult
@@ -2330,7 +2330,7 @@ func (p *videoSerProcessorVideoPublish) Process(ctx context.Context, seqId int32
 	iprot.ReadMessageEnd()
 	var err2 error
 	result := VideoSerVideoPublishResult{}
-	var retval *VideoFeedResponse
+	var retval *VideoPublishResponse
 	if retval, err2 = p.handler.VideoPublish(ctx, args.Req); err2 != nil {
 		x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing VideoPublish: "+err2.Error())
 		oprot.WriteMessageBegin("VideoPublish", thrift.EXCEPTION, seqId)
@@ -2798,7 +2798,7 @@ func (p *VideoSerVideoFeedResult) String() string {
 }
 
 type VideoSerVideoPublishArgs struct {
-	Req *VideoFeedRequest `thrift:"req,1"`
+	Req *VideoPublishRequest `thrift:"req,1"`
 }
 
 func NewVideoSerVideoPublishArgs() *VideoSerVideoPublishArgs {
@@ -2808,9 +2808,9 @@ func NewVideoSerVideoPublishArgs() *VideoSerVideoPublishArgs {
 func (p *VideoSerVideoPublishArgs) InitDefault() {
 }
 
-var VideoSerVideoPublishArgs_Req_DEFAULT *VideoFeedRequest
+var VideoSerVideoPublishArgs_Req_DEFAULT *VideoPublishRequest
 
-func (p *VideoSerVideoPublishArgs) GetReq() (v *VideoFeedRequest) {
+func (p *VideoSerVideoPublishArgs) GetReq() (v *VideoPublishRequest) {
 	if !p.IsSetReq() {
 		return VideoSerVideoPublishArgs_Req_DEFAULT
 	}
@@ -2882,7 +2882,7 @@ ReadStructEndError:
 }
 
 func (p *VideoSerVideoPublishArgs) ReadField1(iprot thrift.TProtocol) error {
-	_field := NewVideoFeedRequest()
+	_field := NewVideoPublishRequest()
 	if err := _field.Read(iprot); err != nil {
 		return err
 	}
@@ -2944,7 +2944,7 @@ func (p *VideoSerVideoPublishArgs) String() string {
 }
 
 type VideoSerVideoPublishResult struct {
-	Success *VideoFeedResponse `thrift:"success,0,optional"`
+	Success *VideoPublishResponse `thrift:"success,0,optional"`
 }
 
 func NewVideoSerVideoPublishResult() *VideoSerVideoPublishResult {
@@ -2954,9 +2954,9 @@ func NewVideoSerVideoPublishResult() *VideoSerVideoPublishResult {
 func (p *VideoSerVideoPublishResult) InitDefault() {
 }
 
-var VideoSerVideoPublishResult_Success_DEFAULT *VideoFeedResponse
+var VideoSerVideoPublishResult_Success_DEFAULT *VideoPublishResponse
 
-func (p *VideoSerVideoPublishResult) GetSuccess() (v *VideoFeedResponse) {
+func (p *VideoSerVideoPublishResult) GetSuccess() (v *VideoPublishResponse) {
 	if !p.IsSetSuccess() {
 		return VideoSerVideoPublishResult_Success_DEFAULT
 	}
@@ -3028,7 +3028,7 @@ ReadStructEndError:
 }
 
 func (p *VideoSerVideoPublishResult) ReadField0(iprot thrift.TProtocol) error {
-	_field := NewVideoFeedResponse()
+	_field := NewVideoPublishResponse()
 	if err := _field.Read(iprot); err != nil {
 		return err
 	}
@@ -3092,7 +3092,7 @@ func (p *VideoSerVideoPublishResult) String() string {
 }
 
 type VideoSerVideoListArgs struct {
-	Req *VideoListResquest `thrift:"req,1"`
+	Req *VideoListRequest `thrift:"req,1"`
 }
 
 func NewVideoSerVideoListArgs() *VideoSerVideoListArgs {
@@ -3102,9 +3102,9 @@ func NewVideoSerVideoListArgs() *VideoSerVideoListArgs {
 func (p *VideoSerVideoListArgs) InitDefault() {
 }
 
-var VideoSerVideoListArgs_Req_DEFAULT *VideoListResquest
+var VideoSerVideoListArgs_Req_DEFAULT *VideoListRequest
 
-func (p *VideoSerVideoListArgs) GetReq() (v *VideoListResquest) {
+func (p *VideoSerVideoListArgs) GetReq() (v *VideoListRequest) {
 	if !p.IsSetReq() {
 		return VideoSerVideoListArgs_Req_DEFAULT
 	}
@@ -3176,7 +3176,7 @@ ReadStructEndError:
 }
 
 func (p *VideoSerVideoListArgs) ReadField1(iprot thrift.TProtocol) error {
-	_field := NewVideoListResquest()
+	_field := NewVideoListRequest()
 	if err := _field.Read(iprot); err != nil {
 		return err
 	}

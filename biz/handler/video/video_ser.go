@@ -4,10 +4,16 @@ package video
 
 import (
 	"context"
-
+	"douyin_demo/biz/model/common"
 	video "douyin_demo/biz/model/video"
+	"douyin_demo/biz/pack"
+	"douyin_demo/biz/service/video_service"
+	"douyin_demo/pkg/errno"
+	"douyin_demo/pkg/util"
+	"fmt"
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
+	"strconv"
 )
 
 // VideoFeed .
@@ -17,11 +23,36 @@ func VideoFeed(ctx context.Context, c *app.RequestContext) {
 	var req video.VideoFeedRequest
 	err = c.BindAndValidate(&req)
 	if err != nil {
-		c.String(consts.StatusBadRequest, err.Error())
+		resp := new(video.VideoFeedResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
+	//从上下文中拿lastest_time
+	latest_time := c.Query("latest_time")
+	videoService := videoservice.NewVideoService(ctx)
+	videos, latest_time, err := videoService.GetVideoFeed(latest_time)
+	if err != nil {
+		resp := new(video.VideoFeedResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
 		return
 	}
 
 	resp := new(video.VideoFeedResponse)
+	resp.Base = &common.BaseResponse{
+		Code:    fmt.Sprintf("%d", errno.Success.ErrCode), // 10000
+		Message: errno.Success.ErrMsg,                     // "success"
+	}
+	resp.Data = &common.VideoDataForListResponse{
+		Items: pack.Videos(videos),
+	}
 
 	c.JSON(consts.StatusOK, resp)
 }
@@ -30,15 +61,66 @@ func VideoFeed(ctx context.Context, c *app.RequestContext) {
 // @router video/publish [POST]
 func VideoPublish(ctx context.Context, c *app.RequestContext) {
 	var err error
-	var req video.VideoFeedRequest
+	var req video.VideoPublishRequest
 	err = c.BindAndValidate(&req)
 	if err != nil {
-		c.String(consts.StatusBadRequest, err.Error())
+		resp := new(video.VideoPublishResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
 		return
 	}
 
-	resp := new(video.VideoFeedResponse)
+	// 从上下文中拿user_id
+	userID := c.GetString("user_id")
+	if userID == "" {
+		resp := new(video.VideoPublishResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: errno.UnableToRetrieveUserInfoErr.ErrMsg,
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
+	savePath, fileHeader, err := util.UploadVideo(c, userID)
+	if err != nil {
+		resp := new(video.VideoPublishResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
 
+	coverFilename, coverSavePath, coverSize, err := util.GenerateVideoCover(savePath, userID, fileHeader.Filename)
+	if err != nil {
+		resp := new(video.VideoPublishResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
+	VideoService := videoservice.NewVideoService(ctx)
+	err = VideoService.PublishVideo(userID, fileHeader, coverFilename, coverSavePath, coverSize, &req)
+	if err != nil {
+		resp := new(video.VideoPublishResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
+	resp := new(video.VideoPublishResponse)
+	resp.Base = &common.BaseResponse{
+		Code:    fmt.Sprintf("%d", errno.Success.ErrCode), // 10000
+		Message: errno.Success.ErrMsg,                     // "success"
+	}
 	c.JSON(consts.StatusOK, resp)
 }
 
@@ -46,15 +128,37 @@ func VideoPublish(ctx context.Context, c *app.RequestContext) {
 // @router /video/list [GET]
 func VideoList(ctx context.Context, c *app.RequestContext) {
 	var err error
-	var req video.VideoListResquest
+	var req video.VideoListRequest
 	err = c.BindAndValidate(&req)
 	if err != nil {
-		c.String(consts.StatusBadRequest, err.Error())
+		resp := new(video.VideoListResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
 		return
 	}
-
+	VideoService := videoservice.NewVideoService(ctx)
+	videos, total, err := VideoService.GetVideosByUserID(req.UserID, int(req.PageNum), int(req.PageSize))
+	if err != nil {
+		resp := new(video.VideoListResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
 	resp := new(video.VideoListResponse)
-
+	resp.Base = &common.BaseResponse{
+		Code:    fmt.Sprintf("%d", errno.Success.ErrCode), // 10000
+		Message: errno.Success.ErrMsg,                     // "success"
+	}
+	resp.Data = &common.VideoDataForListResponse{
+		Items: pack.Videos(videos),
+		Total: total,
+	}
 	c.JSON(consts.StatusOK, resp)
 }
 
@@ -65,12 +169,58 @@ func VideoPopular(ctx context.Context, c *app.RequestContext) {
 	var req video.VideoPopularRequest
 	err = c.BindAndValidate(&req)
 	if err != nil {
-		c.String(consts.StatusBadRequest, err.Error())
+		resp := new(video.VideoPopularResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
+	//从上下文拿page和page_size
+	page := c.Query("page")
+	pageSize := c.Query("page_size")
+	//将page和page_size转换为int
+	pageInt, err := strconv.Atoi(page)
+	if err != nil {
+		resp := new(video.VideoPopularResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
+	pageSizeInt, err := strconv.Atoi(pageSize)
+	if err != nil {
+		resp := new(video.VideoPopularResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
+	VideoService := videoservice.NewVideoService(ctx)
+	videos, err := VideoService.GetHotVideos(pageInt, pageSizeInt)
+	if err != nil {
+		resp := new(video.VideoPopularResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
 		return
 	}
 
 	resp := new(video.VideoPopularResponse)
-
+	resp.Base = &common.BaseResponse{
+		Code:    fmt.Sprintf("%d", errno.Success.ErrCode), // 10000
+		Message: errno.Success.ErrMsg,                     // "success"
+	}
+	resp.Data = &common.VideoDataForPopularResponse{
+		Items: pack.Videos(videos),
+	}
 	c.JSON(consts.StatusOK, resp)
 }
 
@@ -81,11 +231,36 @@ func VideoSearch(ctx context.Context, c *app.RequestContext) {
 	var req video.VideoSearchRequest
 	err = c.BindAndValidate(&req)
 	if err != nil {
-		c.String(consts.StatusBadRequest, err.Error())
+		resp := new(video.VideoSearchResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
 		return
 	}
 
-	resp := new(video.VideoSearchResponse)
+	keywords := req.Keywords
 
+	VideoService := videoservice.NewVideoService(ctx)
+	videos, total, err := VideoService.SearchVideosByKeyword(keywords, int(req.PageNum), int(req.PageSize))
+	if err != nil {
+		resp := new(video.VideoSearchResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
+	resp := new(video.VideoSearchResponse)
+	resp.Base = &common.BaseResponse{
+		Code:    fmt.Sprintf("%d", errno.Success.ErrCode), // 10000
+		Message: errno.Success.ErrMsg,                     // "success"
+	}
+	resp.Data = &common.VideoDataForListResponse{
+		Items: pack.Videos(videos),
+		Total: total,
+	}
 	c.JSON(consts.StatusOK, resp)
 }

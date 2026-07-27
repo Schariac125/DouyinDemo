@@ -43,25 +43,33 @@ func QueryVideoByID(videoID string) (*Video, error) {
 }
 
 // 根据用户ID查询视频列表
-func QueryVideosByUserID(userID string, page int, pageSize int) ([]*Video, error) {
+func QueryVideosByUserID(userID string, page int, pageSize int) ([]*Video,int64,error) {
 	var videos []*Video
 	offset := (page - 1) * pageSize
-	//执行查询，按照时间倒叙排列，最先发布的在前面
-	if err := DB.Where("user_id = ?", userID).Order("created_at desc").Offset(offset).Limit(pageSize).Find(&videos).Error; err != nil {
-		return nil, err
+	//执行查询，按照时间倒叙排列，最先发布的在前面,并返回总数
+	var total int64
+	if err := DB.Model(&Video{}).Where("user_id = ?", userID).Count(&total).Error; err != nil {
+		return nil, 0, err
 	}
-	return videos, nil
+	if err := DB.Where("user_id = ?", userID).Order("created_at desc").Offset(offset).Limit(pageSize).Find(&videos).Error; err != nil {
+		return nil, 0, err
+	}
+	return videos, total, nil
 }
 
 // 根据关键字查询视频列表，视频的标题或描述中只要有关键字就可以被查询出来
-func QueryVideosByKeyword(keyword string, page int, pageSize int) ([]*Video, error) {
+func QueryVideosByKeyword(keyword string, page int, pageSize int) ([]*Video, int64, error) {
 	var videos []*Video
 	offset := (page - 1) * pageSize
+	var total int64
 	//执行查询，按照时间倒叙排列，最先发布的在前面
-	if err := DB.Where("title LIKE ? OR description LIKE ?", "%"+keyword+"%", "%"+keyword+"%").Order("created_at desc").Offset(offset).Limit(pageSize).Find(&videos).Error; err != nil {
-		return nil, err
+	if err := DB.Model(&Video{}).Where("title LIKE ? OR description LIKE ?", "%"+keyword+"%", "%"+keyword+"%").Count(&total).Error; err != nil {
+		return nil, 0, err
 	}
-	return videos, nil
+	if err := DB.Where("title LIKE ? OR description LIKE ?", "%"+keyword+"%", "%"+keyword+"%").Order("created_at desc").Offset(offset).Limit(pageSize).Find(&videos).Error; err != nil {
+		return nil, 0, err
+	}
+	return videos, total, nil
 }
 
 // 根据视频点击量查询视频列表，点击量大的在前面

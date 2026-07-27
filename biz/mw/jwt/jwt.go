@@ -20,6 +20,7 @@ func GetJWTkey() []byte{
 	return []byte(key)
 }
 var AuthMiddleware *hertzjwt.HertzJWTMiddleware
+var RefreshMiddleware *hertzjwt.HertzJWTMiddleware
 var err error
 
 func InitJWT(){
@@ -49,6 +50,33 @@ func InitJWT(){
 		},
 	})
 
+	if err!=nil{
+		fmt.Fprintf(os.Stderr, "fatal: failed to initialize JWT middleware: %v\n", err)
+		os.Exit(1)
+	}
+
+	RefreshMiddleware,err = hertzjwt.New(&hertzjwt.HertzJWTMiddleware{
+		Key: GetJWTkey(),
+		Timeout: constants.RefreshTokenTimeout,
+		TokenLookup:   "header:Refresh-Token",//从header中获取token
+		TokenHeadName: "Bearer",//token前缀, 中间件自动剥离
+		IdentityKey: constants.JwtIdentityKey,
+		PayloadFunc: func(data interface{}) hertzjwt.MapClaims {
+		 if v, ok := data.(*db.User); ok {
+			return hertzjwt.MapClaims{
+			   constants.JwtIdentityKey: v.ID,
+			}
+		 }
+		 return hertzjwt.MapClaims{}
+	  	},
+		IdentityHandler: func(ctx context.Context, c *app.RequestContext) interface{} {
+			claims := hertzjwt.ExtractClaims(ctx, c)
+			if id, ok := claims[constants.JwtIdentityKey]; ok {
+				return id
+			}
+			return nil
+		},
+	})
 	if err!=nil{
 		fmt.Fprintf(os.Stderr, "fatal: failed to initialize JWT middleware: %v\n", err)
 		os.Exit(1)

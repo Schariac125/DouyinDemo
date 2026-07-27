@@ -88,9 +88,9 @@ func (s *VideoService) PublishVideo(userID string, VideoFile *multipart.FileHead
 }
 
 //根据用户ID查询视频列表业务逻辑
-func (s *VideoService) GetVideosByUserID(userID string, page int, pageSize int) ([]*db.Video, error){
+func (s *VideoService) GetVideosByUserID(userID string, page int, pageSize int) ([]*db.Video,int64,error){
 	if page <= 0 || pageSize <= 0 {
-		return nil, nil
+		return nil, 0, nil
 	}
 	if pageSize > 100 {
 		pageSize = 100
@@ -98,11 +98,11 @@ func (s *VideoService) GetVideosByUserID(userID string, page int, pageSize int) 
 	if page < 1 {
 		page = 1
 	}
-	videos, err := db.QueryVideosByUserID(userID, page, pageSize)
+	videos, total,err := db.QueryVideosByUserID(userID, page, pageSize)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	return videos, nil
+	return videos, total, nil
 }
 
 //热门排行榜，按照视频的访问量进行排序，返回前N个视频
@@ -121,4 +121,22 @@ func (s *VideoService) GetHotVideos(page int, pageSize int) ([]*db.Video, error)
 		return nil, err
 	}
 	return videos, nil
+}
+
+//根据关键字查询视频列表业务逻辑
+func (s *VideoService) SearchVideosByKeyword(keyword string, page int, pageSize int) ([]*db.Video, int64, error){
+	if page <= 0 || pageSize <= 0 {
+		return nil, 0, nil
+	}
+	if pageSize > 100 {
+		pageSize = 100
+	}
+	if page < 1 {
+		page = 1
+	}
+	videos, total, err := db.QueryVideosByKeyword(keyword, page, pageSize)
+	if err != nil {
+		return nil, 0, err
+	}
+	return videos, total, nil
 }

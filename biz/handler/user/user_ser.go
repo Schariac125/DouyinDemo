@@ -68,8 +68,9 @@ func LoginUser(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 	userService := userservicego.NewUserService(ctx)
-	dbUser, token, err := userService.LoginUser(&req)
-	c.Header("Access-Token", token)
+	dbUser, accessToken, refreshToken, err := userService.LoginUser(&req)
+	c.Header("Access-Token", accessToken)
+	c.Header("Refresh-Token", refreshToken)
 	resp := new(user.LoginResponse)
 
 	if err != nil {
@@ -141,6 +142,15 @@ func GetInfo(ctx context.Context, c *app.RequestContext) {
 	}
 
 	dbUser, err := UserService.GetInfo(NowUserId, &req)
+	if err != nil {
+		resp := new(user.GetInfoResponse)
+		resp.Base = &common.BaseResponse{
+			Code:    "-1",
+			Message: err.Error(),
+		}
+		c.JSON(consts.StatusOK, resp)
+		return
+	}
 	resp := new(user.GetInfoResponse)
 	resp.Base = &common.BaseResponse{
 		Code:    fmt.Sprintf("%d", errno.Success.ErrCode),

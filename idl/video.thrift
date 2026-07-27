@@ -21,7 +21,7 @@ struct VideoPublishResponse{
     1: common.BaseResponse base
 }
 //发布列表
-struct VideoListResquest{
+struct VideoListRequest{
     1: string user_id(api.form="user_id")
     2: i64 page_num(api.form="page_num")
     3: i64 page_size(api.form="page_size")
@@ -59,8 +59,8 @@ struct VideoSearchResponse{
 //服务接口定义
 service VideoSer{
     VideoFeedResponse VideoFeed(1:VideoFeedRequest req)(api.get="/video/feed")
-    VideoFeedResponse VideoPublish(1:VideoFeedRequest req)(api.post="video/publish")
-    VideoListResponse VideoList(1:VideoListResquest req)(api.get="/video/list")
+    VideoPublishResponse VideoPublish(1:VideoPublishRequest req)(api.post="video/publish")
+    VideoListResponse VideoList(1:VideoListRequest req)(api.get="/video/list")
     VideoPopularResponse VideoPopular(1:VideoPopularRequest req)(api.get="/video/popular")
     VideoSearchResponse VideoSearch(1:VideoSearchRequest req)(api.post="/video/search")
 }

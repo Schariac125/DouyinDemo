@@ -32,7 +32,7 @@ CREATE TABLE `images` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='图片表';
 
 DROP TABLE IF EXISTS `videos`;
-CREATE TABLE `video`(
+CREATE TABLE `videos`(
     `id` varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT `视频ID(UUID)`
     `user_id` varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT `上传用户ID`
     `video_url` varchar(255) COLLATE utf8mb4_general_ci NOT NULL COMMENT `视频本体url`

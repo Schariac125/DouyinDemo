@@ -148,8 +148,8 @@ func UploadVideo(c *app.RequestContext, currentUserID string) (string, *multipar
 	// 需要确保有 ./data/videos 目录
 	_, currentFilePath, _, _ := runtime.Caller(0)
 	projectRoot := ""
-	if idx := strings.LastIndex(currentFilePath, "task4"); idx != -1 {
-		projectRoot = currentFilePath[:idx+len("task4")]
+	if idx := strings.LastIndex(currentFilePath, "douyin_demo"); idx != -1 {
+		projectRoot = currentFilePath[:idx+len("douyin_demo")]
 	}
 	if projectRoot == "" {
 		return "", nil, errno.UnableFindPathErr
@@ -176,8 +176,8 @@ func GenerateVideoCover(videoSavePath, currentUserID, videoFilename string) (str
 	// 确定封面文件的保存路径 ---
 	_, currentFilePath, _, _ := runtime.Caller(0)
 	projectRoot := ""
-	if idx := strings.LastIndex(currentFilePath, "task4"); idx != -1 {
-		projectRoot = currentFilePath[:idx+len("task4")]
+	if idx := strings.LastIndex(currentFilePath, "douyin_demo"); idx != -1 {
+		projectRoot = currentFilePath[:idx+len("douyin_demo")]
 	}
 	if projectRoot == "" {
 		return "", "", 0, errno.UnableFindPathErr
