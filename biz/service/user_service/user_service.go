@@ -86,6 +86,9 @@ func (s *UserService) LoginUser(req *user.LoginRequest) (*db.User, string, strin
 		}
 	}
 	accessToken, _, err := jwt.AuthMiddleware.TokenGenerator(foundUser)
+	if err != nil {
+		return nil, "", "", err
+	}
 	refreshToken, _, err := jwt.RefreshMiddleware.TokenGenerator(foundUser)
 	if err != nil {
 		return nil, "", "", err
@@ -191,11 +194,11 @@ func (s *UserService) BindMFA(userId string, req *user.BindMFARequest) error {
 	return nil
 }
 
-func (s *UserService) SearchImage(filename string,req *user.SearchImageRequest) (string, error) {
+func (s *UserService) SearchImage(filename string, req *user.SearchImageRequest) (string, error) {
 	var err error
-	imageURL,err:=db.QueryImageByFilename(filename)
+	imageURL, err := db.QueryImageByFilename(filename)
 	if err != nil {
-		return "",err
+		return "", err
 	}
-	return imageURL,nil
+	return imageURL, nil
 }

@@ -38,6 +38,7 @@ const (
 	VideoTableName = "videos"
 	LikeTableName  = "likes"
 	CommentTableName = "comments"
+	SocialTableName = "socials"
 )
 
 const (

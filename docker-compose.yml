@@ -1,0 +1,63 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: douyin-demo:local
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_DSN: ${DB_DSN:-douyin:development_password@tcp(mysql:3306)/douyin_demo?charset=utf8mb4&parseTime=True&loc=Local}
+      RedisAddr: ${RedisAddr:-redis:6379}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-jwt-secret-at-least-32-bytes}
+      MFASecretKey: ${MFASecretKey:-0123456789abcdef0123456789abcdef}
+    ports:
+      - "${APP_PORT:-8888}:8888"
+    volumes:
+      - app_data:/src/douyin_demo/pkg/data
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-douyin_demo}
+      MYSQL_USER: ${MYSQL_USER:-douyin}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-development_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_development_password}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./pkg/configs/mysql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  app_data:
+  mysql_data:
+  redis_data:

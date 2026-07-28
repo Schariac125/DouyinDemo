@@ -52,11 +52,7 @@ func (s *CommentService) CommentAction(userID, videoID, commentID, content strin
 
 // 评论列表，传入video_id，comment_id，页码和每页数量，返回评论列表
 // 大体逻辑和点赞操作类似，先判断用户是否存在，再判断video_id和comment_id是否存在，最后调用db包中的方法
-func (s *CommentService) QueryComments(userID, videoID, commentID string, page, pageSize int) ([]*db.Comment, error) {
-	if _, err := db.QuertUserByUserId(userID); err != nil {
-		return nil, err
-	}
-
+func (s *CommentService) QueryComments(videoID, commentID string, page, pageSize int) ([]*db.Comment, error) {
 	if videoID == "" && commentID == "" {
 		return nil, errno.ParamErr
 	}

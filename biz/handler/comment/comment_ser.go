@@ -4,15 +4,15 @@ package comment
 
 import (
 	"context"
-	"douyin_demo/pkg/errno"
-	"douyin_demo/biz/pack"
-	"fmt"
-	"strconv"
-	"douyin_demo/biz/service/comment_service"
-	"douyin_demo/biz/model/common"
 	comment "douyin_demo/biz/model/comment"
+	"douyin_demo/biz/model/common"
+	"douyin_demo/biz/pack"
+	"douyin_demo/biz/service/comment_service"
+	"douyin_demo/pkg/errno"
+	"fmt"
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
+	"strconv"
 )
 
 // CommentPublish .
@@ -32,18 +32,18 @@ func CommentPublish(ctx context.Context, c *app.RequestContext) {
 	}
 	var currentVideoID string
 	var currentCommentID string
-	if req.VideoID==nil{
+	if req.VideoID == nil {
 		currentVideoID = c.Query("video_id")
-	}else{
+	} else {
 		currentVideoID = *req.VideoID
 	}
-	if req.CommentID==nil{
+	if req.CommentID == nil {
 		currentCommentID = c.Query("comment_id")
-	}else{
+	} else {
 		currentCommentID = *req.CommentID
 	}
 	content := req.Content
-	UserID:=c.GetString("user_id")
+	UserID := c.GetString("user_id")
 	CommentService := commentservice.NewCommentService(ctx)
 	err = CommentService.CommentAction(UserID, currentVideoID, currentCommentID, content)
 	if err != nil {
@@ -83,29 +83,28 @@ func CommentList(ctx context.Context, c *app.RequestContext) {
 	var currentCommentID string
 	var page int
 	var pagesize int
-	if req.VideoID==nil{
-		currentVideoID=c.Query("video_id")
-	}else{
-		currentVideoID=*req.VideoID
+	if req.VideoID == nil {
+		currentVideoID = c.Query("video_id")
+	} else {
+		currentVideoID = *req.VideoID
 	}
-	if req.CommentID==nil{
-		currentCommentID=c.Query("comment_id")
-	}else{
-		currentCommentID=*req.CommentID
+	if req.CommentID == nil {
+		currentCommentID = c.Query("comment_id")
+	} else {
+		currentCommentID = *req.CommentID
 	}
-	if req.PageNum==nil{
-		page,_=strconv.Atoi(c.Query("page_num"))
-	}else{
-		page=int(*req.PageNum)
+	if req.PageNum == nil {
+		page, _ = strconv.Atoi(c.Query("page_num"))
+	} else {
+		page = int(*req.PageNum)
 	}
-	if req.PageSize==nil{
-		pagesize,_=strconv.Atoi(c.Query("page_size"))
-	}else{
-		pagesize=int(*req.PageSize)
+	if req.PageSize == nil {
+		pagesize, _ = strconv.Atoi(c.Query("page_size"))
+	} else {
+		pagesize = int(*req.PageSize)
 	}
-	UserId:=c.Query("user_id")
-	Comments,err:=CommentService.QueryComments(UserId,currentVideoID,currentCommentID,page,pagesize)
-	if err!=nil{
+	Comments, err := CommentService.QueryComments(currentVideoID, currentCommentID, page, pagesize)
+	if err != nil {
 		resp := new(comment.CommentListResponse)
 		resp.Base = &common.BaseResponse{
 			Code:    "-1",
@@ -119,7 +118,7 @@ func CommentList(ctx context.Context, c *app.RequestContext) {
 		Code:    fmt.Sprintf("%d", errno.Success.ErrCode), // 10000
 		Message: errno.Success.ErrMsg,                     // "success"
 	}
-	resp.Data=&common.CommentDataForListResponse{
+	resp.Data = &common.CommentDataForListResponse{
 		Items: pack.Comments(Comments),
 	}
 	c.JSON(consts.StatusOK, resp)
@@ -142,19 +141,19 @@ func CommentDelete(ctx context.Context, c *app.RequestContext) {
 	}
 	var currentVideoID string
 	var currentCommentID string
-	if req.VideoID==nil{
+	if req.VideoID == nil {
 		currentVideoID = c.Query("video_id")
-	}else{
+	} else {
 		currentVideoID = *req.VideoID
 	}
-	if req.CommentID==nil{
+	if req.CommentID == nil {
 		currentCommentID = c.Query("comment_id")
-	}else{
+	} else {
 		currentCommentID = *req.CommentID
 	}
-	UserId:=c.GetString("user_id")
+	UserId := c.GetString("user_id")
 	CommentService := commentservice.NewCommentService(ctx)
-	err = CommentService.DeleteComment(UserId,currentVideoID,currentCommentID)
+	err = CommentService.DeleteComment(UserId, currentVideoID, currentCommentID)
 	if err != nil {
 		resp := new(comment.CommentDeleteResponse)
 		resp.Base = &common.BaseResponse{
@@ -171,4 +170,3 @@ func CommentDelete(ctx context.Context, c *app.RequestContext) {
 	}
 	c.JSON(consts.StatusOK, resp)
 }
-
